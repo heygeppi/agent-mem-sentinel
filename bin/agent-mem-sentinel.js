@@ -16,21 +16,31 @@ let dbCache = null;
 
 // Find config directory (project local or global)
 function getConfigDir(global = false) {
+  const home = path.resolve(os.homedir());
+  const cwd = path.resolve(process.cwd());
+
   if (global) {
-    return path.join(os.homedir(), '.agent-mem');
+    return path.join(home, '.agent-mem');
   }
-  
-  // Walk up to find .agent-mem
-  let current = process.cwd();
-  while (current !== path.parse(current).root) {
-    const candidate = path.join(current, CONFIG_DIR);
-    if (fs.existsSync(candidate)) {
-      return candidate;
+
+  // Walk up from cwd looking for .agent-mem, but never use the global store in
+  // the home directory: it must not silently capture every project underneath it.
+  let current = cwd;
+  while (true) {
+    const atHome = current === home;
+    if (!atHome) {
+      const candidate = path.join(current, CONFIG_DIR);
+      if (fs.existsSync(candidate)) {
+        return candidate;
+      }
     }
-    current = path.dirname(current);
+    const parent = path.dirname(current);
+    if (parent === current) break;      // reached filesystem root
+    if (atHome) break;                  // reached home: stop, do not use ~/.agent-mem
+    current = parent;
   }
-  
-  return path.join(process.cwd(), CONFIG_DIR);
+
+  return path.join(cwd, CONFIG_DIR);
 }
 
 // Ensure config directory exists
@@ -264,7 +274,7 @@ For global memory (across projects), add \`--global\` flag.
 program
   .name('agent-mem-sentinel')
   .description('Simple, local-first memory for AI coding agents')
-  .version('0.1.2');
+  .version('0.1.3');
 
 program
   .command('init')
