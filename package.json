@@ -1,6 +1,6 @@
 {
   "name": "agent-mem-sentinel",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Simple, local-first memory for AI coding agents. No accounts. No telemetry. No cloud.",
   "keywords": [
     "ai",
