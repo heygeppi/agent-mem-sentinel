@@ -146,11 +146,125 @@ async function rebuildIndex(configDir, memoriesDir) {
   saveDatabase({ db, dbPath, SQL });
 }
 
+// Hook configurations for different agents
+const HOOK_CONFIGS = {
+  'claude-code': {
+    name: 'Claude Code (CLAUDE.md)',
+    config: `# agent-mem-sentinel integration for Claude Code
+
+Add this to your \`CLAUDE.md\` (project) or \`~/.claude/CLAUDE.md\` (global):
+
+\`\`\`markdown
+## Agent Memory (agent-mem-sentinel)
+
+After each work session, run:
+\`\`\`bash
+agent-mem-sentinel record --summary "<what you did>"
+\`\`\`
+
+At the start of each session, run:
+\`\`\`bash
+agent-mem-sentinel context --query "<current task>"
+\`\`\`
+
+For global memory (across projects), add \`--global\` flag.
+\`\`\``
+  },
+  'cursor': {
+    name: 'Cursor (AGENTS.md)',
+    config: `# agent-mem-sentinel integration for Cursor
+
+Add this to your \`AGENTS.md\` (project) or Cursor settings:
+
+\`\`\`markdown
+## Agent Memory (agent-mem-sentinel)
+
+After each work session, run:
+\`\`\`bash
+agent-mem-sentinel record --summary "<what you did>"
+\`\`\`
+
+At the start of each session, run:
+\`\`\`bash
+agent-mem-sentinel context --query "<current task>"
+\`\`\`
+
+For global memory (across projects), add \`--global\` flag.
+\`\`\``
+  },
+  'opencode': {
+    name: 'OpenCode (AGENTS.md)',
+    config: `# agent-mem-sentinel integration for OpenCode
+
+Add this to your \`AGENTS.md\` (project):
+
+\`\`\`markdown
+## Agent Memory (agent-mem-sentinel)
+
+After each work session, run:
+\`\`\`bash
+agent-mem-sentinel record --summary "<what you did>"
+\`\`\`
+
+At the start of each session, run:
+\`\`\`bash
+agent-mem-sentinel context --query "<current task>"
+\`\`\`
+
+For global memory (across projects), add \`--global\` flag.
+\`\`\``
+  },
+  'codex': {
+    name: 'Codex (AGENTS.md)',
+    config: `# agent-mem-sentinel integration for Codex
+
+Add this to your \`AGENTS.md\` (project):
+
+\`\`\`markdown
+## Agent Memory (agent-mem-sentinel)
+
+After each work session, run:
+\`\`\`bash
+agent-mem-sentinel record --summary "<what you did>"
+\`\`\`
+
+At the start of each session, run:
+\`\`\`bash
+agent-mem-sentinel context --query "<current task>"
+\`\`\`
+
+For global memory (across projects), add \`--global\` flag.
+\`\`\``
+  },
+  'generic': {
+    name: 'Generic (any agent that runs shell commands)',
+    config: `# agent-mem-sentinel integration for any AI coding agent
+
+Add this to your agent's system prompt or instructions:
+
+\`\`\`markdown
+## Agent Memory (agent-mem-sentinel)
+
+After each work session, run:
+\`\`\`bash
+agent-mem-sentinel record --summary "<what you did>"
+\`\`\`
+
+At the start of each session, run:
+\`\`\`bash
+agent-mem-sentinel context --query "<current task>"
+\`\`\`
+
+For global memory (across projects), add \`--global\` flag.
+\`\`\``
+  }
+};
+
 // Commands
 program
   .name('agent-mem-sentinel')
   .description('Simple, local-first memory for AI coding agents')
-  .version('0.0.0');
+  .version('0.1.2');
 
 program
   .command('init')
@@ -395,6 +509,28 @@ program
     
     await rebuildIndex(configDir, memoriesDir);
     console.log(`Imported ${data.length} memories`);
+  });
+
+program
+  .command('hook')
+  .description('Generate integration config for AI agents (Claude Code, Cursor, etc.)')
+  .argument('<agent>', 'Target agent: claude-code, cursor, opencode, codex, generic')
+  .option('-o, --output <file>', 'Output file (defaults to stdout)')
+  .action(async (agent, options) => {
+    const config = HOOK_CONFIGS[agent];
+    
+    if (!config) {
+      console.error(`Unknown agent: ${agent}`);
+      console.error(`Available agents: ${Object.keys(HOOK_CONFIGS).join(', ')}`);
+      process.exit(1);
+    }
+    
+    if (options.output) {
+      fs.writeFileSync(options.output, config.config);
+      console.log(`Hook config for ${config.name} written to ${options.output}`);
+    } else {
+      console.log(config.config);
+    }
   });
 
 program.parseAsync();

@@ -48,14 +48,31 @@ agent-mem-sentinel search "bug fix"
 agent-mem-sentinel list
 ```
 
-## Integration with AI agents
+## Integration with AI agents (automated)
 
-Add to your agent's system prompt or `CLAUDE.md` / `AGENTS.md`:
+Generate ready-to-copy configuration for your agent:
 
+```bash
+# For Claude Code
+agent-mem-sentinel hook claude-code
+
+# For Cursor
+agent-mem-sentinel hook cursor
+
+# For OpenCode
+agent-mem-sentinel hook opencode
+
+# For Codex
+agent-mem-sentinel hook codex
+
+# Generic (any agent)
+agent-mem-sentinel hook generic
+
+# Save to file
+agent-mem-sentinel hook claude-code -o CLAUDE.md
 ```
-After each work session, run: agent-mem-sentinel record --summary "<what you did>"
-At the start of each session, run: agent-mem-sentinel context --query "<current task>"
-```
+
+The hook command outputs Markdown you can paste directly into your agent's configuration file (`CLAUDE.md`, `AGENTS.md`, or system prompt).
 
 ## Commands
 
@@ -70,6 +87,31 @@ At the start of each session, run: agent-mem-sentinel context --query "<current 
 | `delete <id>` | Delete a memory |
 | `export` | Export memories to JSON |
 | `import` | Import memories from JSON |
+| `hook <agent>` | Generate integration config for AI agents (Claude Code, Cursor, OpenCode, Codex, generic) |
+
+## Integration with AI agents (automated)
+
+Generate ready-to-copy configuration for your agent:
+
+```bash
+# For Claude Code
+agent-mem-sentinel hook claude-code
+
+# For Cursor
+agent-mem-sentinel hook cursor
+
+# For OpenCode
+agent-mem-sentinel hook opencode
+
+# For Codex
+agent-mem-sentinel hook codex
+
+# Generic (any agent)
+agent-mem-sentinel hook generic
+
+# Save to file
+agent-mem-sentinel hook claude-code -o CLAUDE.md
+```
 
 ## Storage
 
