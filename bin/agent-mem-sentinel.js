@@ -274,7 +274,7 @@ For global memory (across projects), add \`--global\` flag.
 program
   .name('agent-mem-sentinel')
   .description('Simple, local-first memory for AI coding agents')
-  .version('0.1.5');
+  .version(require('../package.json').version);
 
 program
   .command('init')
