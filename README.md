@@ -23,6 +23,36 @@ AI coding agents forget everything between sessions. Existing solutions are eith
 
 Memory is stored as **plain text** — readable, diffable, version-controllable, and editable by hand.
 
+## Automated session hooks (recommended)
+
+Instead of manually running `record` and `context` every session, use the built-in session wrapper:
+
+```bash
+# One-time setup in your project
+agent-mem-sentinel init
+agent-mem-sentinel hook claude-code >> CLAUDE.md
+```
+
+Then your agent will:
+1. **Auto-record** a summary when you tell it "remember this session"
+2. **Auto-load** context at the start of each new session
+
+### How the hook works
+
+The `hook` command generates instructions for your agent to:
+- Run `agent-mem-sentinel context --query "<current task>"` at session start
+- Run `agent-mem-sentinel record --summary "<what you did>"` when you say "remember this"
+
+### For agents that support native hooks (Claude Code, Cursor)
+
+The generated config includes both manual commands and a suggested workflow:
+- Start of session: `agent-mem-sentinel context --query "<task>"` 
+- End of session: `agent-mem-sentinel record --summary "<summary>"`
+
+### For other agents
+
+Use `agent-mem-sentinel hook generic` and adapt the commands to your agent's hook system.
+
 ## Install
 
 ```bash
