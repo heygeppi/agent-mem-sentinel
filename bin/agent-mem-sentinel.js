@@ -162,6 +162,44 @@ const HOOK_CONFIGS = {
     name: 'Claude Code (CLAUDE.md)',
     config: `# agent-mem-sentinel integration for Claude Code
 
+**Option 1: Fully automatic (recommended)**
+Use native hooks with \`agent-mem-sentinel-auto\` — no manual commands needed.
+
+Add this to your \`.claude/settings.json\` (project) or \`~/.claude/settings.json\` (global):
+
+\`\`\`json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "agent-mem-sentinel-auto"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "agent-mem-sentinel-auto"
+          }
+        ]
+      }
+    ]
+  }
+}
+\`\`\`
+
+Your agent will automatically load relevant memories at session start and record a summary when it stops.
+
+**Option 2: Manual commands (legacy)**
+
 Add this to your \`CLAUDE.md\` (project) or \`~/.claude/CLAUDE.md\` (global):
 
 \`\`\`markdown
@@ -249,6 +287,21 @@ For global memory (across projects), add \`--global\` flag.
   'generic': {
     name: 'Generic (any agent that runs shell commands)',
     config: `# agent-mem-sentinel integration for any AI coding agent
+
+**Option 1: Fully automatic (if your agent supports native hooks)**
+Use \`agent-mem-sentinel-auto\` with your agent's hook system:
+
+\`\`\`bash
+# SessionStart hook command:
+agent-mem-sentinel-auto
+
+# Stop hook command:
+agent-mem-sentinel-auto
+\`\`\`
+
+The auto binary reads JSON events from stdin and automatically loads/records memories.
+
+**Option 2: Manual commands**
 
 Add this to your agent's system prompt or instructions:
 
