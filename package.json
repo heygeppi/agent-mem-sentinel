@@ -25,7 +25,8 @@
     "url": "https://github.com/heygeppi/agent-mem-sentinel.git"
   },
   "bin": {
-    "agent-mem-sentinel": "./bin/agent-mem-sentinel.js"
+    "agent-mem-sentinel": "./bin/agent-mem-sentinel.js",
+    "agent-mem-sentinel-auto": "./bin/agent-mem-sentinel-auto.js"
   },
   "engines": {
     "node": ">=18.0.0"

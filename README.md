@@ -25,33 +25,51 @@ Memory is stored as **plain text** — readable, diffable, version-controllable,
 
 ## Automated session hooks (recommended)
 
-Instead of manually running `record` and `context` every session, use the built-in session wrapper:
+### Option 1: True automatic wrapper (no manual commands)
 
-```bash
-# One-time setup in your project
-agent-mem-sentinel init
-agent-mem-sentinel hook claude-code >> CLAUDE.md
+The `agent-mem-sentinel-auto` binary is designed to be called directly by your agent's native hook system. It reads JSON events from stdin and automatically:
+
+1. **On session start**: runs `agent-mem-sentinel context --query "<task>"` and injects relevant memories into the agent's context
+2. **On session stop**: runs `agent-mem-sentinel record --summary "<what you did>"` to save the session
+
+#### Claude Code native hooks
+
+Add this to your `.claude/settings.json` (project) or `~/.claude/settings.json` (global):
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "agent-mem-sentinel-auto"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "agent-mem-sentinel-auto"
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
-Then your agent will:
-1. **Auto-record** a summary when you tell it "remember this session"
-2. **Auto-load** context at the start of each new session
+Then your agent will **automatically** load relevant memories at the start of every session and record a summary when it stops — no manual commands needed.
 
-### How the hook works
+### Option 2: Manual hook config (documentation only)
 
-The `hook` command generates instructions for your agent to:
-- Run `agent-mem-sentinel context --query "<current task>"` at session start
-- Run `agent-mem-sentinel record --summary "<what you did>"` when you say "remember this"
-
-### For agents that support native hooks (Claude Code, Cursor)
-
-The generated config includes both manual commands and a suggested workflow:
-- Start of session: `agent-mem-sentinel context --query "<task>"` 
-- End of session: `agent-mem-sentinel record --summary "<summary>"`
-
-### For other agents
-
-Use `agent-mem-sentinel hook generic` and adapt the commands to your agent's hook system.
+Generate ready-to-copy configuration for your agent:
 
 ## Install
 
