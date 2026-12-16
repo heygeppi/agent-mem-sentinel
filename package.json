@@ -1,0 +1,51 @@
+{
+  "name": "agent-mem-sentinel",
+  "version": "0.1.1",
+  "description": "Simple, local-first memory for AI coding agents. No accounts. No telemetry. No cloud.",
+  "keywords": [
+    "ai",
+    "agent",
+    "memory",
+    "context",
+    "cli",
+    "local-first",
+    "claude-code",
+    "codex",
+    "cursor",
+    "opencode"
+  ],
+  "homepage": "https://github.com/heygeppi/agent-mem-sentinel#readme",
+  "bugs": {
+    "url": "https://github.com/heygeppi/agent-mem-sentinel/issues"
+  },
+  "license": "MIT",
+  "author": "Genesis <heygeppi@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/heygeppi/agent-mem-sentinel.git"
+  },
+  "bin": {
+    "agent-mem-sentinel": "./bin/agent-mem-sentinel.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "echo 'No build step - pure Node.js'",
+    "prepublishOnly": "npm test"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "sql.js": "^1.10.0",
+    "js-yaml": "^4.1.0",
+    "commander": "^12.0.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {}
+}
