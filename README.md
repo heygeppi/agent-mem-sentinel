@@ -25,6 +25,8 @@ Memory is stored as **plain text** — readable, diffable, version-controllable,
 
 ## Automated session hooks (recommended)
 
+**See [NATIVE-HOOKS.md](docs/NATIVE-HOOKS.md) for complete configuration examples for Claude Code, Cursor, Codex, OpenCode, and generic agents.**
+
 ### Option 1: True automatic wrapper (no manual commands)
 
 The `agent-mem-sentinel-auto` binary is designed to be called directly by your agent's native hook system. It reads JSON events from stdin and automatically:
@@ -32,44 +34,66 @@ The `agent-mem-sentinel-auto` binary is designed to be called directly by your a
 1. **On session start**: runs `agent-mem-sentinel context --query "<task>"` and injects relevant memories into the agent's context
 2. **On session stop**: runs `agent-mem-sentinel record --summary "<what you did>"` to save the session
 
-#### Claude Code native hooks
+#### Quick configs
 
-Add this to your `.claude/settings.json` (project) or `~/.claude/settings.json` (global):
-
+**Claude Code** (`.claude/settings.json`):
 ```json
 {
   "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "startup|resume",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "agent-mem-sentinel-auto"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "agent-mem-sentinel-auto"
-          }
-        ]
-      }
-    ]
+    "SessionStart": [{"matcher": "startup|resume", "hooks": [{"type": "command", "command": "agent-mem-sentinel-auto"}]}],
+    "Stop": [{"matcher": "", "hooks": [{"type": "command", "command": "agent-mem-sentinel-auto"}]}]
   }
 }
 ```
 
-Then your agent will **automatically** load relevant memories at the start of every session and record a summary when it stops — no manual commands needed.
+**Cursor** (`.cursor/hooks.json`):
+```json
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [{"type": "command", "command": "agent-mem-sentinel-auto"}],
+    "sessionEnd": [{"type": "command", "command": "agent-mem-sentinel-auto"}]
+  }
+}
+```
+
+**Codex** (`.codex/hooks.json`):
+```json
+{
+  "hooks": {
+    "SessionStart": [{"matcher": "startup|resume", "hooks": [{"type": "command", "command": "agent-mem-sentinel-auto"}]}],
+    "SessionEnd": [{"matcher": "", "hooks": [{"type": "command", "command": "agent-mem-sentinel-auto"}]}]
+  }
+}
+```
+
+**OpenCode**: Requires plugin approach — see [NATIVE-HOOKS.md](docs/NATIVE-HOOKS.md#opencode)
 
 ### Option 2: Manual hook config (documentation only)
 
 Generate ready-to-copy configuration for your agent:
+
+```bash
+# For Claude Code
+agent-mem-sentinel hook claude-code
+
+# For Cursor
+agent-mem-sentinel hook cursor
+
+# For OpenCode
+agent-mem-sentinel hook opencode
+
+# For Codex
+agent-mem-sentinel hook codex
+
+# Generic (any agent)
+agent-mem-sentinel hook generic
+
+# Save to file
+agent-mem-sentinel hook claude-code -o CLAUDE.md
+```
+
+The hook command outputs Markdown you can paste directly into your agent's configuration file (`CLAUDE.md`, `AGENTS.md`, or system prompt).
 
 ## Install
 
@@ -96,32 +120,6 @@ agent-mem-sentinel search "bug fix"
 agent-mem-sentinel list
 ```
 
-## Integration with AI agents (automated)
-
-Generate ready-to-copy configuration for your agent:
-
-```bash
-# For Claude Code
-agent-mem-sentinel hook claude-code
-
-# For Cursor
-agent-mem-sentinel hook cursor
-
-# For OpenCode
-agent-mem-sentinel hook opencode
-
-# For Codex
-agent-mem-sentinel hook codex
-
-# Generic (any agent)
-agent-mem-sentinel hook generic
-
-# Save to file
-agent-mem-sentinel hook claude-code -o CLAUDE.md
-```
-
-The hook command outputs Markdown you can paste directly into your agent's configuration file (`CLAUDE.md`, `AGENTS.md`, or system prompt).
-
 ## Commands
 
 | Command | Description |
@@ -136,30 +134,6 @@ The hook command outputs Markdown you can paste directly into your agent's confi
 | `export` | Export memories to JSON |
 | `import` | Import memories from JSON |
 | `hook <agent>` | Generate integration config for AI agents (Claude Code, Cursor, OpenCode, Codex, generic) |
-
-## Integration with AI agents (automated)
-
-Generate ready-to-copy configuration for your agent:
-
-```bash
-# For Claude Code
-agent-mem-sentinel hook claude-code
-
-# For Cursor
-agent-mem-sentinel hook cursor
-
-# For OpenCode
-agent-mem-sentinel hook opencode
-
-# For Codex
-agent-mem-sentinel hook codex
-
-# Generic (any agent)
-agent-mem-sentinel hook generic
-
-# Save to file
-agent-mem-sentinel hook claude-code -o CLAUDE.md
-```
 
 ## Storage
 
